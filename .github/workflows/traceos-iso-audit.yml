@@ -84,6 +84,60 @@ jobs:
             cat "$OUT/PACKAGE-SUMMARY.md"
           } | head -c 50000 > "$OUT/README-AUDIT.md"
           cat "$OUT/README-AUDIT.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Recover exact TraceOS GUI/branding configuration and package delta
+        run: |
+          set -euo pipefail
+          OUT=/tmp/traceos-audit
+          SQ=/mnt/traceos-audit/casper/minimal.squashfs
+          mkdir -p "$OUT/traceos-exact-config"
+          unsquashfs -no-progress -d "$OUT/traceos-exact-config" "$SQ" \
+            'usr/local/bin/traceos-toolkit' \
+            'usr/local/bin/traceos-banner' \
+            'usr/local/bin/traceos-launch' \
+            'usr/share/applications/traceos-*.desktop' \
+            'usr/share/desktop-directories/traceos-forensics.directory' \
+            'usr/share/plymouth/themes/traceos/*' \
+            'usr/share/backgrounds/*traceos*' \
+            'usr/share/backgrounds/*TraceOS*' \
+            'usr/share/pixmaps/*traceos*' \
+            'usr/share/icons/*traceos*' \
+            'usr/share/icons/hicolor/*/apps/*traceos*' \
+            'etc/traceos-release' \
+            'etc/motd' \
+            'etc/os-release' \
+            'etc/xdg/xdg-xubuntu/xfce4/xfconf/xfce-perchannel-xml/*' \
+            'etc/xdg/menus/applications-merged/traceos.menu' \
+            'etc/skel/.config/xfce4/*' \
+            'usr/share/xfce4/backdrops/*traceos*' || true
+          find "$OUT/traceos-exact-config" -type f -printf '%P\t%s\n' | sort > "$OUT/exact-files.tsv"
+          grep -i 'traceos' "$OUT/squashfs-minimal-relevant.txt" | tail -n 200 > "$OUT/custom-paths.txt" || true
+          curl -fsSL --max-time 30 "https://cdimage.ubuntu.com/xubuntu/releases/24.04/release/xubuntu-24.04.5-desktop-amd64.manifest" -o "$OUT/upstream-xubuntu-24.04.5.manifest" || true
+          python3 - <<'PY'
+          from pathlib import Path
+          o=Path('/tmp/traceos-audit')
+          orig=o/'upstream-xubuntu-24.04.5.manifest'
+          final=o/'filesystem.manifest'
+          if not orig.is_file() or not final.is_file(): exit(0)
+          def parse(path):
+              rows={}
+              for l in path.read_text(errors='replace').splitlines():
+                  spl=l.split()
+                  if len(spl)>=2:rows[spl[0]]=spl[1]
+              return rows
+          base=parse(orig);new=parse(final)
+          with (o/'PACKAGE-DELTA.md').open('w') as f:
+              f.write(f'# Compared to official Xubuntu 24.04.5 manifest\n\nBase: {len(base)} packages; TraceOS: {len(new)} packages\n\n')
+              f.write('## Added packages\n')
+              for k in sorted(new.keys()-base.keys()):f.write(f'- {k} {new[k]}\n')
+              f.write('## Removed packages\n')
+              for k in sorted(base.keys()-new.keys()):f.write(f'- {k} {base[k]}\n')
+              f.write('## Changed versions\n')
+              for k in sorted(base.keys() & new.keys()):
+                  if base[k]!=new[k]:f.write(f'- {k}: {base[k]} -> {new[k]}\n')
+          PY
+          if [ -f "$OUT/PACKAGE-DELTA.md" ]; then
+            cat "$OUT/PACKAGE-DELTA.md" | head -c 18000 >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Save inspection artifact
         if: always()
         uses: actions/upload-artifact@v4
