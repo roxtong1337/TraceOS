@@ -1,0 +1,94 @@
+name: TraceOS Preview11 forensic ISO audit
+on:
+  push:
+    paths:
+      - ".github/workflows/traceos-iso-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - name: Install read-only inspection tools
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/traceos-audit
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xorriso squashfs-tools file
+          python3 -m venv /tmp/traceos-gdown
+          /tmp/traceos-gdown/bin/pip -q install gdown
+      - name: Download ISO from public Google Drive URL
+        run: |
+          set -euo pipefail
+          df -h /tmp | tee /tmp/traceos-audit/disk.txt
+          /tmp/traceos-gdown/bin/gdown --fuzzy --continue "https://drive.google.com/file/d/1PWAlVL4sjZrH3DiTZHpk1JsaAoBozLYM/view?usp=sharing" -O /tmp/traceos-preview11.iso 2>&1 | tee /tmp/traceos-audit/download.log
+          file /tmp/traceos-preview11.iso | tee /tmp/traceos-audit/file-type.txt
+          stat -c '%n %s bytes' /tmp/traceos-preview11.iso | tee /tmp/traceos-audit/file-size.txt
+          test "$(stat -c%s /tmp/traceos-preview11.iso)" -eq 5741936640
+      - name: Inspect filesystem, boot metadata, packages, branding
+        run: |
+          set -euo pipefail
+          OUT=/tmp/traceos-audit
+          ISO=/tmp/traceos-preview11.iso
+          sha256sum "$ISO" > "$OUT/sha256-actual.txt"
+          printf '%s  %s\n' '3010ece235b707568c72cf31db02b2c589b2a8e2541e687d7613ba3cc1748f43' "$ISO" | sha256sum -c - > "$OUT/sha256-verified.txt" 2>&1 || true
+          xorriso -indev "$ISO" -report_el_torito as_mkisofs > "$OUT/boot-info.txt" 2>&1 || true
+          xorriso -indev "$ISO" -pvd_info > "$OUT/volume-info.txt" 2>&1 || true
+          sudo mkdir -p /mnt/traceos-audit
+          sudo mount -o loop,ro "$ISO" /mnt/traceos-audit
+          find /mnt/traceos-audit -type f -printf '%P\t%s\n' > "$OUT/iso-file-list.tsv"
+          find /mnt/traceos-audit/casper -maxdepth 2 -type f -name '*.squashfs' -printf '%f\t%s\n' > "$OUT/squashfs-layers.tsv" || true
+          cp -r /mnt/traceos-audit/boot/grub "$OUT/grub-config" 2>/dev/null || true
+          cp /mnt/traceos-audit/casper/*manifest* "$OUT/" 2>/dev/null || true
+          for SQ in /mnt/traceos-audit/casper/*.squashfs; do
+            [ -f "$SQ" ] || continue
+            NAME="$(basename "$SQ" .squashfs)"
+            unsquashfs -s "$SQ" > "$OUT/squashfs-$NAME-info.txt" 2>&1 || true
+            unsquashfs -ll "$SQ" > "$OUT/squashfs-$NAME-files-all.txt" 2>&1 || true
+            grep -iE 'traceos|autopsy|wireshark|foremost|photorec|testdisk|binwalk|exiftool|xfce4|plymouth|wallpaper|motd|skel|lightdm|snapd|firefox' "$OUT/squashfs-$NAME-files-all.txt" | head -n 1400 > "$OUT/squashfs-$NAME-relevant.txt" || true
+            rm "$OUT/squashfs-$NAME-files-all.txt"
+            unsquashfs -cat "$SQ" var/lib/dpkg/status > "$OUT/dpkg-$NAME-status" 2>/dev/null || true
+            for P in etc/motd usr/local/bin/traceos-banner usr/local/bin/traceos-launch etc/xdg/menus/applications-merged/traceos.menu etc/os-release etc/hostname; do
+              mkdir -p "$OUT/branding/$NAME/$(dirname "$P")"
+              unsquashfs -cat "$SQ" "$P" > "$OUT/branding/$NAME/$P" 2>/dev/null || rm -f "$OUT/branding/$NAME/$P"
+            done
+          done
+          python3 - <<'PY'
+          import glob,os
+          root='/tmp/traceos-audit'
+          wanted=('autopsy','sleuthkit','wireshark','testdisk','foremost','exiftool','binwalk','firefox','snapd','ubuntu-desktop-bootstrap','lightdm','xfce4','plymouth','linux-image','grub')
+          with open(f'{root}/PACKAGE-SUMMARY.md','w') as out:
+              for status in glob.glob(f'{root}/dpkg-*-status'):
+                  packages=[]
+                  for block in open(status,errors='replace').read().split('\n\n'):
+                      data={}
+                      for line in block.splitlines():
+                          if line.startswith(('Package: ','Version: ','Status: ')):
+                              k,v=line.split(': ',1);data[k]=v
+                      if data.get('Status')=='install ok installed':
+                          packages.append((data.get('Package',''),data.get('Version','')))
+                  out.write(f'\n### {os.path.basename(status)} ({len(packages)} installed packages)\n')
+                  with open(status+'-installed.tsv','w') as full:
+                      for pkg,vers in sorted(packages):
+                          full.write(f'{pkg}\t{vers}\n')
+                          if any(word in pkg.lower() for word in wanted):out.write(f'- {pkg} {vers}\n')
+          PY
+          {
+            echo "# TRACEOS PREVIEW11 AUDIT RESULT"
+            cat "$OUT/file-size.txt" "$OUT/sha256-verified.txt"
+            echo "## Filesystem layers"
+            cat "$OUT/squashfs-layers.tsv"
+            echo "## Key packages"
+            cat "$OUT/PACKAGE-SUMMARY.md"
+          } | head -c 50000 > "$OUT/README-AUDIT.md"
+          cat "$OUT/README-AUDIT.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Save inspection artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: traceos-preview11-audit
+          path: /tmp/traceos-audit/**
+          retention-days: 7
+          if-no-files-found: warn
