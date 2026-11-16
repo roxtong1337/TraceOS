@@ -23,7 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           df -h /tmp | tee /tmp/traceos-audit/disk.txt
-          /tmp/traceos-gdown/bin/gdown --fuzzy --continue "https://drive.google.com/file/d/1PWAlVL4sjZrH3DiTZHpk1JsaAoBozLYM/view?usp=sharing" -O /tmp/traceos-preview11.iso 2>&1 | tee /tmp/traceos-audit/download.log
+          /tmp/traceos-gdown/bin/gdown --continue "https://drive.google.com/file/d/1PWAlVL4sjZrH3DiTZHpk1JsaAoBozLYM/view?usp=sharing" -O /tmp/traceos-preview11.iso 2>&1 | tee /tmp/traceos-audit/download.log
           file /tmp/traceos-preview11.iso | tee /tmp/traceos-audit/file-type.txt
           stat -c '%n %s bytes' /tmp/traceos-preview11.iso | tee /tmp/traceos-audit/file-size.txt
           test "$(stat -c%s /tmp/traceos-preview11.iso)" -eq 5741936640
