@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=TraceOS Digital Forensics
+Description=TraceOS boot splash with its binary cat logo.
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/traceos
+ScriptFile=/usr/share/plymouth/themes/traceos/traceos.script

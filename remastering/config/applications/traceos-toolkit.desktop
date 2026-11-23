@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=TraceOS Forensics Toolkit
+Comment=Digital evidence analysis workspace
+Exec=/usr/local/bin/traceos-toolkit
+Icon=/usr/share/pixmaps/traceos/traceos-forensics.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true

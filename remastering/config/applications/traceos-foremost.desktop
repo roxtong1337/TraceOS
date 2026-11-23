@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Foremost
+Comment=File carving dari disk image
+Exec=/usr/local/bin/traceos-toolkit --tool foremost
+Icon=/usr/share/pixmaps/traceos/foremost.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+

@@ -1,0 +1,15 @@
+[Configuration]
+FontName=DejaVu Sans Mono 10
+ColorForeground=#39ff14
+ColorBackground=#050905
+ColorPalette=#111a11;#ff5f56;#39ff14;#f5c451;#55b7ff;#c678dd;#26d9d0;#c9e6cc;#54735b;#ff8580;#78ff75;#ffd56a;#79c4ff;#dfa0ff;#63fff4;#efffef
+ColorSelection=#12351b
+ColorSelectionUseDefault=FALSE
+ColorCursor=#00ff66
+ColorBold=#a6ff9f
+ColorBoldUseDefault=FALSE
+TabActivityColor=#00ff66
+BackgroundMode=TERMINAL_BACKGROUND_IMAGE
+BackgroundImageFile=/usr/share/xfce4/backdrops/traceos-terminal-hands.jpg
+BackgroundImageStyle=TERMINAL_BACKGROUND_STYLE_SCALED
+BackgroundDarkness=0.30

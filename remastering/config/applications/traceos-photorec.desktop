@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=PhotoRec
+Comment=Pemulihan file berdasarkan signature
+Exec=/usr/local/bin/traceos-toolkit --tool photorec
+Icon=/usr/share/pixmaps/traceos/photorec.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+

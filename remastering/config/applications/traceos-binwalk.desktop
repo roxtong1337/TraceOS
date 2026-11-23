@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Binwalk
+Comment=Analisis struktur berkas biner
+Exec=/usr/local/bin/traceos-toolkit --tool binwalk
+Icon=/usr/share/pixmaps/traceos/binwalk.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+

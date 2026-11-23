@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=The Sleuth Kit
+Comment=Investigasi sistem berkas dan disk image
+Exec=/usr/local/bin/traceos-toolkit --tool fls
+Icon=/usr/share/pixmaps/traceos/sleuthkit.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+

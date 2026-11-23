@@ -96,8 +96,8 @@ Jangan menyebut visual konsep sebagai screenshot OS asli.
 
 File ISO dapat dibuka **langsung** melalui Google Drive:
 
-- [TraceOS ISO](https://drive.google.com/file/d/1PWAlVL4sjZrH3DiTZHpk1JsaAoBozLYM/view?usp=sharing)
-- **SHA-256 yang diberikan oleh pembuat proyek:** `3010ece235b707568c72cf31db02b2c589b2a8e2541e687d7613ba3cc1748f43`
+- [TraceOS 1.0 ISO (`TraceOS-1.0-amd64-fixed-slim.iso`, 4.5 GB)](https://drive.google.com/file/d/1eOaJF-nwOZz1i0oD0W9q6hkAHT2sEGQ6/view?usp=drive_link)
+- **SHA-256 yang diberikan oleh pembuat proyek:** `43e09e2b67727128adc9c880822d1bc70ff78d3f4d1ba8824358c8bd7edc544d`
 - [Video demonstrasi TraceOS](https://drive.google.com/file/d/1BWGWEy5H0eaR8F1bXqBo-ShHnGyxneP2/view?usp=sharing) ada di section **[06 / SEE TRACEOS]**, bukan di panel download.
 
 Tombol utama tetap bertuliskan **Get TraceOS** (tanpa embel-embel Preview 11). Panel **[08 / GET TRACEOS]** hanya berisi tombol **Download ISO** dan nilai SHA-256 yang bisa disalin. Nama rilis di panel masih boleh menyebut **Preview 11**.
@@ -105,7 +105,7 @@ Tombol utama tetap bertuliskan **Get TraceOS** (tanpa embel-embel Preview 11). P
 Untuk memverifikasi integritas ISO yang sudah diunduh:
 
 ```bash
-sha256sum nama-file-iso-sebenarnya.iso
+sha256sum TraceOS-1.0-amd64-fixed-slim.iso
 ```
 
 Cocokkan output dengan nilai di atas. Checksum berasal dari pembuat distro, belum diverifikasi secara independen. Pastikan file Google Drive diberi izin akses publik jika ditujukan kepada semua pengunjung.
@@ -132,3 +132,17 @@ File `assets/css/traceos-polish.css` adalah lapisan desain baru yang dimuat tera
 - Link **Explore tool** menuju situs resmi proyek masing-masing.
 - Proyek independen untuk pendidikan; bukan produk resmi Xubuntu atau Kali Linux.
 - Animasi dinonaktifkan atau dikurangi mengikuti preferensi `prefers-reduced-motion`.
+
+## Source Code & Aset Remastering (`remastering/`)
+
+Seluruh skrip remastering, konfigurasi sistem, aplikasi GTK 3 **TraceOS Forensics Toolkit**, tema Plymouth, wallpaper, dan ikon resmi disertakan di direktori [`remastering/`](remastering/):
+
+- `remastering/toolkit/traceos-toolkit` — Aplikasi desktop GTK 3 **TraceOS Forensics Toolkit** (wrapper terintegrasi untuk ExifTool, Binwalk, The Sleuth Kit `mmls`/`fls`, Foremost, Autopsy, TestDisk/PhotoRec, dan Evidence Triage).
+- `remastering/scripts/` — Skrip build & kustomisasi ISO (`apply-traceos-ui.sh`, `build-rootfs-final.sh`, `build-live.sh`, `customize_live.py`, `fix-traceos-live.sh`, `clean-and-fix-installer.sh`).
+- `remastering/config/` — Konfigurasi XFCE panel & terminal, menu GRUB (`grub.cfg`), launcher `.desktop`, serta APT pinning offline (`apt/99-traceos-cdrom-local`) untuk mencegah error timeout `installing-kernel` saat instalasi.
+- `remastering/assets/` — Wallpaper binary-cat TraceOS, tema boot splash Plymouth (`plymouth/`), serta ikon aplikasi forensik (`icons/`, termasuk ikon resmi **Foremost**, **TestDisk**, dan **The Sleuth Kit**).
+- `remastering/docs/` — Catatan build ([`BUILD_NOTES.md`](remastering/docs/BUILD_NOTES.md)), panduan tools ([`TRACEOS_TOOLS.md`](remastering/docs/TRACEOS_TOOLS.md)), dan file checksum [`TraceOS-1.0-amd64-fixed-slim.iso.sha256`](remastering/docs/TraceOS-1.0-amd64-fixed-slim.iso.sha256).
+
+### Catatan VirtualBox
+
+Untuk menjalankan atau menginstal TraceOS di VirtualBox, gunakan pengaturan **Display → Graphics Controller: VBoxVGA**, **Video Memory: 128 MB**, dan matikan **3D Acceleration**.

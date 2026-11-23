@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=TestDisk
+Comment=Analisis dan pemulihan partisi
+Exec=/usr/local/bin/traceos-toolkit --tool testdisk
+Icon=/usr/share/pixmaps/traceos/testdisk.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+

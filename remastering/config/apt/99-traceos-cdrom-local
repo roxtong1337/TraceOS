@@ -1,0 +1,7 @@
+# Prefer local /cdrom pool packages during Ubuntu/TraceOS installation so
+# curtin installs the bundled kernel and firmware offline without timing out
+# on slow online mirrors. Once /cdrom is removed after installation, normal
+# online apt updates work without restriction.
+Package: *
+Pin: origin ""
+Pin-Priority: 1001

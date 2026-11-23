@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Autopsy
+Comment=Analisis disk dan sistem berkas melalui antarmuka web lokal
+Exec=/usr/local/bin/traceos-toolkit --tool autopsy
+Icon=/usr/share/pixmaps/traceos/autopsy.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+

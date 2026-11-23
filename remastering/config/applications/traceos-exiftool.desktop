@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=ExifTool
+Comment=Pemeriksaan metadata berkas
+Exec=/usr/local/bin/traceos-toolkit --tool exiftool
+Icon=/usr/share/pixmaps/traceos/exiftool.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+

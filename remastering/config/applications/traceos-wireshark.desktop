@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Wireshark
+Comment=Analisis paket dan berkas PCAP
+Exec=wireshark %f
+Icon=org.wireshark.Wireshark
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+Hidden=true

@@ -1,0 +1,20 @@
+# Keep the supplied TraceOS artwork intact, but size it like a compact
+# Xubuntu boot logo rather than stretching it across the whole display.
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+screen_x = Window.GetX();
+screen_y = Window.GetY();
+
+image = Image("wallpaper.png");
+width_limit = screen_width * 0.34;
+height_limit = screen_height * 0.22;
+scale_x = width_limit / image.GetWidth();
+scale_y = height_limit / image.GetHeight();
+scale = scale_x;
+if (scale_y < scale_x) {
+    scale = scale_y;
+}
+scaled_image = image.Scale(image.GetWidth() * scale, image.GetHeight() * scale);
+sprite = Sprite(scaled_image);
+sprite.SetPosition(screen_x + (screen_width - scaled_image.GetWidth()) / 2,
+                    screen_y + (screen_height - scaled_image.GetHeight()) / 2);

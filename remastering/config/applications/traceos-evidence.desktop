@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Evidence Triage
+Comment=Hash, tipe file, dan metadata tanpa mengubah barang bukti
+Exec=/usr/local/bin/traceos-toolkit --tool evidence
+Icon=/usr/share/pixmaps/traceos/traceos-forensics.png
+Terminal=false
+Categories=Utility;X-TraceOS-Forensics;
+StartupNotify=true
+
